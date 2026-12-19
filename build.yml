@@ -1,0 +1,51 @@
+name: Build GeoEarthPro Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (to bundle offline CesiumJS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Download and bundle CesiumJS locally
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path temp_cesium | Out-Null
+          Set-Location temp_cesium
+          npm init -y | Out-Null
+          npm install cesium@1.123.0 --no-audit --no-fund
+          Set-Location ..
+          $dest = "src/GeoEarthPro/wwwroot/cesium"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item -Path "temp_cesium/node_modules/cesium/Build/Cesium/*" -Destination $dest -Recurse -Force
+          Remove-Item -Path "temp_cesium" -Recurse -Force
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Standalone Windows x64 App
+        run: dotnet publish src/GeoEarthPro/GeoEarthPro.csproj -c Release -r win-x64 --self-contained true -o publish_out
+
+      - name: Package Release ZIP
+        shell: pwsh
+        run: Compress-Archive -Path "publish_out/*" -DestinationPath "GeoEarthPro-Windows-x64.zip" -Force
+
+      - name: Upload GeoEarthPro EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GeoEarthPro-Windows-x64
+          path: GeoEarthPro-Windows-x64.zip
+          retention-days: 30
