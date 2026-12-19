@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoEarth Pro</title>
+  <link rel="stylesheet" href="/cesium/Widgets/widgets.css" />
+  <style>
+    html, body, #cesiumContainer {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #0e1016;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+    #rulerHud {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(20, 24, 32, 0.88);
+      color: #f4f6fa;
+      border: 1px solid rgba(110, 210, 255, 0.45);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      display: none;
+      z-index: 1000;
+      min-width: 220px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+    #rulerHud button {
+      margin-top: 8px;
+      background: #2b3446;
+      color: #fff;
+      border: 1px solid #4a5a78;
+      border-radius: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    #rulerHud button:hover {
+      background: #3a465e;
+    }
+    #missingCesium {
+      display: none;
+      color: #ffcf70;
+      padding: 30px;
+      text-align: center;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+  <div id="missingCesium">
+    لم يتم العثور على ملفات محرك CesiumJS في المجلد wwwroot/cesium.<br/>
+    يرجى التجميع عبر GitHub Actions ليتم تنزيلها وتضمينها تلقائياً.
+  </div>
+  <div id="rulerHud">
+    <div><strong>أداة قياس المسافة</strong></div>
+    <div id="rulerText" style="margin-top:6px;">انقر على الخريطة لإضافة نقاط القياس</div>
+    <button onclick="window.geoApp.clearRuler()">مسح القياس</button>
+  </div>
+
+  <script src="/cesium/Cesium.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
